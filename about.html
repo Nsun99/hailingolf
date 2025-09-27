@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hailin Wu — About</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    .section-title { display:flex; align-items:center; margin-bottom:1.5rem; }
+    .section-title span { flex-grow:1; height:1px; background:#444; margin-left:1rem; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background:#444; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background:#111; }
+    .stars { background: radial-gradient(ellipse at top,#0b1020 0%,#06080f 60%,#02040a 100%); }
+  </style>
+</head>
+<body class="stars bg-black text-gray-300 font-inter">
+  <nav class="fixed top-0 left-0 w-full z-20 py-4 px-6 flex justify-between items-center backdrop-blur-md bg-black/40 border-b border-gray-800">
+    <a href="index.html" class="text-2xl font-playfair italic text-white">Hailin&nbsp;Wu</a>
+    <!-- Desktop Navigation -->
+    <div class="hidden md:flex space-x-6 text-sm">
+      <a href="about.html" class="text-gray-400 hover:text-white transition">About</a>
+      <a href="highlights.html" class="text-gray-400 hover:text-white transition">Highlights</a>
+      <a href="leadership.html" class="text-gray-400 hover:text-white transition">Leadership</a>
+      <a href="entrepreneurship.html" class="text-gray-400 hover:text-white transition">Entrepreneurship</a>
+      <a href="beyond.html" class="text-gray-400 hover:text-white transition">Interests</a>
+      <a href="media.html" class="text-gray-400 hover:text-white transition">Media</a>
+      <a href="contact.html" class="text-gray-400 hover:text-white transition">Contact</a>
+    </div>
+    
+    <!-- Mobile Menu Button -->
+    <button id="mobileMenuBtn" class="md:hidden text-white p-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </nav>
+  
+  <!-- Mobile Navigation Menu -->
+  <div id="mobileMenu" class="fixed top-16 left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 z-10 hidden">
+    <div class="px-6 py-4 space-y-3">
+      <a href="about.html" class="block text-gray-400 hover:text-white transition">About</a>
+      <a href="highlights.html" class="block text-gray-400 hover:text-white transition">Highlights</a>
+      <a href="leadership.html" class="block text-gray-400 hover:text-white transition">Leadership</a>
+      <a href="entrepreneurship.html" class="block text-gray-400 hover:text-white transition">Entrepreneurship</a>
+      <a href="beyond.html" class="block text-gray-400 hover:text-white transition">Interests</a>
+      <a href="media.html" class="block text-gray-400 hover:text-white transition">Media</a>
+      <a href="contact.html" class="block text-gray-400 hover:text-white transition">Contact</a>
+    </div>
+  </div>
+  
+<main class="pt-24 pb-20 px-6 max-w-6xl mx-auto">
+  <div class="section-title text-white text-3xl font-playfair">About<span></span></div>
+  <div class="grid md:grid-cols-2 gap-10">
+    <div class="space-y-4">
+      <!-- Professional headshot in golf attire -->
+      <div class="w-64 h-64 mx-auto md:mx-0 rounded-lg overflow-hidden border border-gray-800">
+        <img id="profileImageDisplay" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=987&q=80" 
+             alt="Professional Portrait - Hailin Wu" 
+             class="w-full h-full object-cover"
+             onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'w-full h-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white text-lg font-semibold\'>Hailin Wu</div>'">
+      </div>
+      <div class="space-y-4">
+        <p class="text-gray-400 text-lg leading-relaxed" id="aboutQuoteDisplay">"On the golf course, I thrive on precision, patience, and discipline. Off the course, I explore entrepreneurship, organize community events, and challenge myself through new sports and creative ventures."</p>
+        <p class="text-gray-500 text-sm leading-relaxed" id="aboutDesc1Display">As a student-athlete and entrepreneur, I believe that athletic discipline, creative business thinking, and community impact strengthen each other.</p>
+        <p class="text-gray-500 text-sm leading-relaxed" id="aboutDesc2Display">My goal is to integrate these experiences and approach every challenge with curiosity, resilience, and a commitment to making a positive impact.</p>
+      </div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 space-y-3">
+      <h3 class="font-playfair text-xl text-white mb-2">Personal Details</h3>
+      <p class="text-gray-400"><strong>Full Name:</strong> Hailin Wu</p>
+      <p class="text-gray-400"><strong>Date of Birth:</strong> <span id="birthDateDisplay">August 12, 2008</span></p>
+      <p class="text-gray-400"><strong>Height / Weight:</strong> <span id="heightWeightDisplay">170 cm / 58 kg</span></p>
+      <p class="text-gray-400"><strong>Nationality:</strong> China</p>
+      <p class="text-gray-400"><strong>NCAA ID:</strong> [To be provided]</p>
+      <div class="pt-2">
+        <p class="text-gray-400"><strong>Email:</strong> Haleywu08@gmail.com</p>
+        <p class="text-gray-400"><strong>US Phone:</strong> +1-646-625-9216</p>
+        <p class="text-gray-400"><strong>China Phone:</strong> +86 199-4569-4880</p>
+        <p class="text-gray-400"><strong>Instagram:</strong> @hailinwu_golf</p>
+      </div>
+      <h3 class="font-playfair text-xl text-white mt-6 mb-2">Education</h3>
+      <p class="text-gray-400"><strong>Current School:</strong> <span id="currentSchoolDisplay">Shanghai American School (Puxi)</span></p>
+      <p class="text-gray-400"><strong>Class of:</strong> 2026</p>
+      <p class="text-gray-400"><strong>GPA:</strong> [Current academic standing]</p>
+      <p class="text-gray-400"><strong>Standardized Tests:</strong> SAT & TOEFL scores pending</p>
+    </div>
+  </div>
+</main>
+
+  <footer class="bg-black/70 py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0 text-center md:text-left">
+        <p class="font-playfair italic text-2xl text-white">Hailin Wu</p>
+        <p class="text-gray-500 text-sm">© 2025 Hailin Wu. All rights reserved.</p>
+      </div>
+      <div class="flex flex-wrap justify-center md:justify-end space-x-4 text-sm">
+        <a href="about.html" class="text-gray-400 hover:text-white">About</a>
+        <a href="highlights.html" class="text-gray-400 hover:text-white">Highlights</a>
+        <a href="leadership.html" class="text-gray-400 hover:text-white">Leadership</a>
+        <a href="entrepreneurship.html" class="text-gray-400 hover:text-white">Entrepreneurship</a>
+        <a href="beyond.html" class="text-gray-400 hover:text-white">Interests</a>
+        <a href="media.html" class="text-gray-400 hover:text-white">Media</a>
+        <a href="contact.html" class="text-gray-400 hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 页面加载时读取保存的内容
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAboutPageContent();
+    });
+
+    // 加载关于页面的保存内容
+    function loadAboutPageContent() {
+      // 加载个人信息
+      const aboutData = localStorage.getItem('aboutPageData');
+      if (aboutData) {
+        const data = JSON.parse(aboutData);
+        
+        if (data.aboutQuote) {
+          document.getElementById('aboutQuoteDisplay').textContent = data.aboutQuote;
+        }
+        
+        if (data.aboutDesc1) {
+          document.getElementById('aboutDesc1Display').textContent = data.aboutDesc1;
+        }
+        
+        if (data.aboutDesc2) {
+          document.getElementById('aboutDesc2Display').textContent = data.aboutDesc2;
+        }
+        
+        if (data.birthDate) {
+          document.getElementById('birthDateDisplay').textContent = data.birthDate;
+        }
+        
+        if (data.heightWeight) {
+          document.getElementById('heightWeightDisplay').textContent = data.heightWeight;
+        }
+        
+        if (data.currentSchool) {
+          document.getElementById('currentSchoolDisplay').textContent = data.currentSchool;
+        }
+      }
+      
+      // 加载头像图片
+      const profileImage = localStorage.getItem('profileImage');
+      if (profileImage) {
+        document.getElementById('profileImageDisplay').src = profileImage;
+      }
+    }
+
+    // 监听存储变化，实时更新内容
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'aboutPageData' || e.key === 'profileImage') {
+        loadAboutPageContent();
+      }
+    });
+
+    // 移动端菜单控制
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // 点击菜单项后隐藏移动端菜单
+      mobileMenu.addEventListener('click', function(e) {
+        if (e.target.tagName === 'A') {
+          mobileMenu.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

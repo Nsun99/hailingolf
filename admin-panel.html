@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理面板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        }
+        .content-area {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        .ratio-16-9 { aspect-ratio: 16 / 9; }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.css">
+    <script src="https://unpkg.com/cropperjs@1.6.2/dist/cropper.min.js"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- 裁剪弹窗（16:9） -->
+    <div id="cropperModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">裁剪图片（16:9）</h3>
+            <div class="ratio-16-9 bg-gray-100 overflow-hidden rounded-md">
+                <img id="cropperImage" src="" alt="Cropper" class="max-w-full block select-none">
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="cropperZoom(-0.1)" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded">缩小</button>
+                    <button type="button" onclick="cropperZoom(0.1)" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded">放大</button>
+                    <button type="button" onclick="cropperReset()" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded">重置</button>
+                </div>
+                <div class="space-x-2">
+                    <button type="button" onclick="closeCropper()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-md">取消</button>
+                    <button type="button" onclick="confirmCropper()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md">裁剪并保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-semibold text-gray-900">Hailin Wu 网站管理后台</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700" id="adminUsername">管理员</span>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition">
+                        退出登录
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex h-screen bg-gray-100">
+        <!-- 侧边栏 -->
+        <div class="sidebar w-64 flex-shrink-0">
+            <div class="p-6">
+                <nav class="space-y-2">
+                    <button onclick="showSection('homepage')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="homepage">
+                        首页管理
+                    </button>
+                    <button onclick="showSection('about')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="about">
+                        关于页面
+                    </button>
+                    <button onclick="showSection('highlights')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="highlights">
+                        亮点页面
+                    </button>
+                    <button onclick="showSection('leadership')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="leadership">
+                        领导力页面
+                    </button>
+                    <button onclick="showSection('entrepreneurship')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="entrepreneurship">
+                        创业页面
+                    </button>
+                    <button onclick="showSection('beyond')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="beyond">
+                        兴趣页面
+                    </button>
+                    <button onclick="showSection('media')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="media">
+                        媒体页面
+                    </button>
+                    <button onclick="showSection('contact')" class="w-full text-left px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition admin-nav-btn" data-section="contact">
+                        联系页面
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="content-area flex-1 overflow-auto">
+            <!-- 首页管理 -->
+            <div id="homepage" class="admin-section p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">首页内容管理</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 文字内容编辑 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">文字内容编辑</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">主标题</label>
+                                <input type="text" id="mainTitle" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">副标题</label>
+                                <input type="text" id="subTitle" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">学校信息</label>
+                                <input type="text" id="schoolInfo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">个人描述</label>
+                                <textarea id="personalDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">关于部分描述</label>
+                                <textarea id="aboutDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                        </div>
+                        
+                        <button onclick="saveHomepageText()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                            保存文字内容
+                        </button>
+                    </div>
+                    
+                    <!-- 图片上传 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">背景图片管理</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">当前背景图片</label>
+                                <img id="currentBgImage" src="" alt="当前背景" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">上传新背景图片</label>
+                                <input type="file" id="bgImageUpload" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                            </div>
+                            
+                            <button onclick="uploadBackgroundImage()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md transition">
+                                上传背景图片
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技能条管理 -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">技能条管理</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">高尔夫技能 (%)</label>
+                            <input type="number" id="golfSkill" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">领导力技能 (%)</label>
+                            <input type="number" id="leadershipSkill" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">创业技能 (%)</label>
+                            <input type="number" id="entrepreneurshipSkill" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveSkills()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存技能设置
+                    </button>
+                </div>
+            </div>
+
+            <!-- 关于页面管理 -->
+            <div id="about" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">关于页面管理</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 个人信息编辑 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">个人信息编辑</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">个人引言</label>
+                                <textarea id="aboutQuote" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">个人描述1</label>
+                                <textarea id="aboutDesc1" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">个人描述2</label>
+                                <textarea id="aboutDesc2" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">出生日期</label>
+                                    <input type="text" id="birthDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">身高体重</label>
+                                    <input type="text" id="heightWeight" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">当前学校</label>
+                                <input type="text" id="currentSchool" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                        
+                        <button onclick="saveAboutInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                            保存个人信息
+                        </button>
+                    </div>
+                    
+                    <!-- 头像图片管理 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">头像图片管理</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">当前头像</label>
+                                <img id="currentProfileImage" src="" alt="当前头像" class="w-32 h-32 object-cover rounded-lg border border-gray-300">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">上传新头像</label>
+                                <input type="file" id="profileImageUpload" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                            </div>
+                            
+                            <button onclick="uploadProfileImage()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md transition">
+                                上传头像
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 亮点页面管理 -->
+            <div id="highlights" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">亮点页面管理</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 高尔夫统计数据 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">高尔夫统计数据</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">开球距离 (码)</label>
+                                <input type="number" id="drivingDistance" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">挥杆速度 (mph)</label>
+                                <input type="number" id="clubheadSpeed" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                        
+                        <button onclick="saveHighlightsStats()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                            保存统计数据
+                        </button>
+                    </div>
+                    
+                    <!-- 比赛图片管理 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">比赛图片管理</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">比赛图片1</label>
+                                <img id="tournamentImage1" src="" alt="比赛图片1" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                                <input type="file" id="tournamentUpload1" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <button onclick="uploadTournamentImage(1)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">比赛图片2</label>
+                                <img id="tournamentImage2" src="" alt="比赛图片2" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                                <input type="file" id="tournamentUpload2" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <button onclick="uploadTournamentImage(2)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 比赛结果管理 -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">比赛结果管理</h3>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border border-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">日期</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">赛事</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">地点</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">成绩</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">名次</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tournamentResultsTable">
+                                <!-- 动态生成的比赛结果 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-1 md:grid-cols-5 gap-2">
+                        <input type="text" id="newTournamentDate" placeholder="日期" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                        <input type="text" id="newTournamentName" placeholder="赛事名称" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                        <input type="text" id="newTournamentLocation" placeholder="地点" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                        <input type="text" id="newTournamentScore" placeholder="成绩" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                        <input type="text" id="newTournamentPlace" placeholder="名次" class="px-3 py-2 border border-gray-300 rounded-md text-sm">
+                    </div>
+                    
+                    <button onclick="addTournamentResult()" class="mt-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        添加比赛结果
+                    </button>
+                </div>
+            </div>
+
+            <!-- 领导力页面管理 -->
+            <div id="leadership" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">领导力页面管理</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 社区项目编辑 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">SAS高尔夫社区</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">社区描述</label>
+                                <textarea id="sasGolfDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">成员数量</label>
+                                <input type="number" id="communityMembers" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AJGA项目编辑 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">AJGA Leadership Links</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">项目描述</label>
+                                <textarea id="ajgaDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">筹款金额 ($)</label>
+                                <input type="number" id="fundraisingAmount" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 影响理念编辑 -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">影响理念</h3>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">理念引言</label>
+                        <textarea id="impactPhilosophy" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                    </div>
+                    
+                    <button onclick="saveLeadershipInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存领导力信息
+                    </button>
+                </div>
+
+                <!-- 领导力页面图片管理（3 张） -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">页面图片管理（16:9）</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 1（慈善赛事）</label>
+                            <img id="leadershipImage1" src="" alt="领导力图片1" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="leadershipUpload1" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadLeadershipImage(1)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 2（校队活动）</label>
+                            <img id="leadershipImage2" src="" alt="领导力图片2" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="leadershipUpload2" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadLeadershipImage(2)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 3（社区活动）</label>
+                            <img id="leadershipImage3" src="" alt="领导力图片3" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="leadershipUpload3" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadLeadershipImage(3)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 创业页面管理 -->
+            <div id="entrepreneurship" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">创业页面管理</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- 便携充电器项目 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">便携充电器租赁项目</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">项目描述</label>
+                                <textarea id="chargerProjectDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">商业模式要点 (用逗号分隔)</label>
+                                <textarea id="chargerBusinessModel" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">关键学习 (用逗号分隔)</label>
+                                <textarea id="chargerLearnings" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 自动台球厅项目 -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">自动台球厅项目</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">项目描述</label>
+                                <textarea id="billiardsProjectDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">创新特色 (用逗号分隔)</label>
+                                <textarea id="billiardsFeatures" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">商业分析 (用逗号分隔)</label>
+                                <textarea id="billiardsAnalysis" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">项目图片管理</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">充电器项目图片</label>
+                            <img id="chargerProjectImage" src="" alt="充电器项目" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="chargerImageUpload" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadProjectImage('charger')" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传图片</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">台球厅项目图片</label>
+                            <img id="billiardsProjectImage" src="" alt="台球厅项目" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="billiardsImageUpload" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadProjectImage('billiards')" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传图片</button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveEntrepreneurshipInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存创业信息
+                    </button>
+                </div>
+            </div>
+
+            <!-- 兴趣页面管理 -->
+            <div id="beyond" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">兴趣页面管理</h2>
+                
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">兴趣爱好描述编辑</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">健身房描述</label>
+                            <textarea id="fitnessDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">台球描述</label>
+                            <textarea id="billiardsDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">美食旅行描述</label>
+                            <textarea id="foodTravelDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">羽毛球描述</label>
+                            <textarea id="badmintonDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">水上运动描述</label>
+                            <textarea id="waterSportsDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">钢琴描述</label>
+                            <textarea id="pianoDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">国际象棋描述</label>
+                            <textarea id="chessDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveBeyondInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存兴趣描述
+                    </button>
+                </div>
+
+                <!-- 兴趣页面图片管理 -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">兴趣页面图片管理（拼贴图）</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 1</label>
+                            <img id="beyondImage1" src="" alt="兴趣图片1" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload1" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(1)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 2</label>
+                            <img id="beyondImage2" src="" alt="兴趣图片2" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload2" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(2)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 3</label>
+                            <img id="beyondImage3" src="" alt="兴趣图片3" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload3" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(3)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 4</label>
+                            <img id="beyondImage4" src="" alt="兴趣图片4" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload4" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(4)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 5</label>
+                            <img id="beyondImage5" src="" alt="兴趣图片5" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload5" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(5)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 6</label>
+                            <img id="beyondImage6" src="" alt="兴趣图片6" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload6" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(6)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 7</label>
+                            <img id="beyondImage7" src="" alt="兴趣图片7" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload7" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(7)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">图片 8</label>
+                            <img id="beyondImage8" src="" alt="兴趣图片8" class="w-full ratio-16-9 object-cover rounded-md border border-gray-300">
+                            <input type="file" id="beyondUpload8" accept="image/*" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <button onclick="uploadBeyondImage(8)" class="mt-2 bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">上传</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 媒体页面管理 -->
+            <div id="media" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">媒体页面管理</h2>
+                
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">页面描述编辑</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">媒体页面描述</label>
+                            <textarea id="mediaPageDesc" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instagram链接</label>
+                            <input type="url" id="instagramLink" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Instagram用户名</label>
+                            <input type="text" id="instagramUsername" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveMediaInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存媒体信息
+                    </button>
+                </div>
+            </div>
+
+            <!-- 联系页面管理 -->
+            <div id="contact" class="admin-section hidden p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">联系页面管理</h2>
+                
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">联系信息编辑</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">页面介绍文字</label>
+                            <textarea id="contactIntro" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">邮箱地址</label>
+                                <input type="email" id="contactEmail" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">美国电话</label>
+                                <input type="tel" id="usPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">中国电话</label>
+                                <input type="tel" id="chinaPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Instagram用户名</label>
+                                <input type="text" id="contactInstagram" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveContactInfo()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition">
+                        保存联系信息
+                    </button>
+                </div>
+                
+                <!-- 联系消息管理 -->
+                <div class="mt-8 bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">联系消息列表</h3>
+                        <button onclick="clearAllMessages()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition">
+                            清空所有消息
+                        </button>
+                    </div>
+                    
+                    <div id="contactMessagesList" class="space-y-4 max-h-96 overflow-y-auto">
+                        <!-- 动态生成的联系消息 -->
+                    </div>
+                    
+                    <div id="noMessages" class="text-center text-gray-500 py-8 hidden">
+                        暂无联系消息
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        function checkLogin() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn');
+            if (!isLoggedIn) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            
+            const username = localStorage.getItem('adminUsername');
+            document.getElementById('adminUsername').textContent = username;
+            
+            // 加载保存的数据
+            loadSavedData();
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'admin-login.html';
+        }
+
+        // 显示不同的管理部分
+        function showSection(sectionName) {
+            // 隐藏所有部分
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // 显示选中的部分
+            const targetSection = document.getElementById(sectionName);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // 更新导航按钮状态
+            const navButtons = document.querySelectorAll('.admin-nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('bg-gray-700', 'text-white');
+                btn.classList.add('text-gray-300');
+            });
+
+            const activeBtn = document.querySelector(`.admin-nav-btn[data-section="${sectionName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-gray-700', 'text-white');
+                activeBtn.classList.remove('text-gray-300');
+            }
+        }
+
+        // 保存首页文字内容
+        function saveHomepageText() {
+            const data = {
+                mainTitle: document.getElementById('mainTitle').value,
+                subTitle: document.getElementById('subTitle').value,
+                schoolInfo: document.getElementById('schoolInfo').value,
+                personalDesc: document.getElementById('personalDesc').value,
+                aboutDesc: document.getElementById('aboutDesc').value
+            };
+            
+            localStorage.setItem('homepageTextData', JSON.stringify(data));
+            
+            // 显示成功消息
+            showMessage('文字内容保存成功！', 'success');
+        }
+
+        // 保存技能设置
+        function saveSkills() {
+            const data = {
+                golf: document.getElementById('golfSkill').value,
+                leadership: document.getElementById('leadershipSkill').value,
+                entrepreneurship: document.getElementById('entrepreneurshipSkill').value
+            };
+            
+            localStorage.setItem('skillsData', JSON.stringify(data));
+            
+            // 显示成功消息
+            showMessage('技能设置保存成功！', 'success');
+        }
+
+        // 上传背景图片
+        function uploadBackgroundImage() {
+            const fileInput = document.getElementById('bgImageUpload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+            
+            if (!file.type.startsWith('image/')) {
+                showMessage('请选择有效的图片文件！', 'error');
+                return;
+            }
+
+            openCropperWithFile(file, {
+                storageKey: 'backgroundImage',
+                previewImgId: 'currentBgImage'
+            });
+        }
+
+        // 加载保存的数据
+        function loadSavedData() {
+            // 加载首页文字数据
+            const textData = localStorage.getItem('homepageTextData');
+            if (textData) {
+                const data = JSON.parse(textData);
+                document.getElementById('mainTitle').value = data.mainTitle || 'Hailin Wu';
+                document.getElementById('subTitle').value = data.subTitle || 'Student-Athlete | Entrepreneur | Community Builder';
+                document.getElementById('schoolInfo').value = data.schoolInfo || 'Class of 2026, Shanghai American School (Puxi)';
+                document.getElementById('personalDesc').value = data.personalDesc || 'Passionate about golf, entrepreneurship, and building communities that connect people.';
+                document.getElementById('aboutDesc').value = data.aboutDesc || 'I blend sports discipline, entrepreneurial drive, and community impact to craft projects that feel focused, elegant, and meaningful.';
+            } else {
+                // 如果没有保存的数据，使用默认值
+                document.getElementById('mainTitle').value = 'Hailin Wu';
+                document.getElementById('subTitle').value = 'Student-Athlete | Entrepreneur | Community Builder';
+                document.getElementById('schoolInfo').value = 'Class of 2026, Shanghai American School (Puxi)';
+                document.getElementById('personalDesc').value = 'Passionate about golf, entrepreneurship, and building communities that connect people.';
+                document.getElementById('aboutDesc').value = 'I blend sports discipline, entrepreneurial drive, and community impact to craft projects that feel focused, elegant, and meaningful.';
+            }
+            
+            // 加载技能数据
+            const skillsData = localStorage.getItem('skillsData');
+            if (skillsData) {
+                const data = JSON.parse(skillsData);
+                document.getElementById('golfSkill').value = data.golf || 85;
+                document.getElementById('leadershipSkill').value = data.leadership || 90;
+                document.getElementById('entrepreneurshipSkill').value = data.entrepreneurship || 75;
+            } else {
+                // 如果没有保存的数据，使用默认值
+                document.getElementById('golfSkill').value = 85;
+                document.getElementById('leadershipSkill').value = 90;
+                document.getElementById('entrepreneurshipSkill').value = 75;
+            }
+            
+            // 加载背景图片
+            const bgImage = localStorage.getItem('backgroundImage');
+            if (bgImage) {
+                document.getElementById('currentBgImage').src = bgImage;
+            }
+            
+            // 加载关于页面数据
+            loadAboutData();
+            
+            // 加载亮点页面数据
+            loadHighlightsData();
+            
+            // 加载领导力页面数据
+            loadLeadershipData();
+            
+            // 加载创业页面数据
+            loadEntrepreneurshipData();
+            
+            // 加载兴趣页面数据
+            loadBeyondData();
+            
+            // 加载媒体页面数据
+            loadMediaData();
+            
+            // 加载联系页面数据
+            loadContactData();
+            
+            // 加载联系消息
+            loadContactMessages();
+        }
+
+        // 显示消息
+        function showMessage(message, type) {
+            // 创建消息元素
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            messageDiv.textContent = message;
+            
+            document.body.appendChild(messageDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                document.body.removeChild(messageDiv);
+            }, 3000);
+        }
+
+        // 关于页面相关函数
+        function loadAboutData() {
+            const aboutData = localStorage.getItem('aboutPageData');
+            const defaults = {
+                aboutQuote: '"On the golf course, I thrive on precision, patience, and discipline. Off the course, I explore entrepreneurship, organize community events, and challenge myself through new sports and creative ventures."',
+                aboutDesc1: 'As a student-athlete and entrepreneur, I believe that athletic discipline, creative business thinking, and community impact strengthen each other.',
+                aboutDesc2: 'My goal is to integrate these experiences and approach every challenge with curiosity, resilience, and a commitment to making a positive impact.',
+                birthDate: 'August 12, 2008',
+                heightWeight: '170 cm / 58 kg',
+                currentSchool: 'Shanghai American School (Puxi)'
+            };
+            
+            if (aboutData) {
+                const data = JSON.parse(aboutData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+            
+            const profileImage = localStorage.getItem('profileImage');
+            if (profileImage) {
+                document.getElementById('currentProfileImage').src = profileImage;
+            }
+        }
+
+        function saveAboutInfo() {
+            const data = {
+                aboutQuote: document.getElementById('aboutQuote').value,
+                aboutDesc1: document.getElementById('aboutDesc1').value,
+                aboutDesc2: document.getElementById('aboutDesc2').value,
+                birthDate: document.getElementById('birthDate').value,
+                heightWeight: document.getElementById('heightWeight').value,
+                currentSchool: document.getElementById('currentSchool').value
+            };
+            
+            localStorage.setItem('aboutPageData', JSON.stringify(data));
+            showMessage('关于页面信息保存成功！', 'success');
+        }
+
+        function uploadProfileImage() {
+            const fileInput = document.getElementById('profileImageUpload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                localStorage.setItem('profileImage', imageData);
+                document.getElementById('currentProfileImage').src = imageData;
+                showMessage('头像上传成功！', 'success');
+                fileInput.value = '';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        // 亮点页面相关函数
+        function loadHighlightsData() {
+            const highlightsData = localStorage.getItem('highlightsPageData');
+            if (highlightsData) {
+                const data = JSON.parse(highlightsData);
+                document.getElementById('drivingDistance').value = data.drivingDistance || '';
+                document.getElementById('clubheadSpeed').value = data.clubheadSpeed || '';
+            }
+            
+            // 加载比赛图片
+            const tournamentImage1 = localStorage.getItem('tournamentImage1');
+            if (tournamentImage1) {
+                document.getElementById('tournamentImage1').src = tournamentImage1;
+            }
+            
+            const tournamentImage2 = localStorage.getItem('tournamentImage2');
+            if (tournamentImage2) {
+                document.getElementById('tournamentImage2').src = tournamentImage2;
+            }
+            
+            // 加载比赛结果
+            loadTournamentResults();
+        }
+
+        function saveHighlightsStats() {
+            const data = {
+                drivingDistance: document.getElementById('drivingDistance').value,
+                clubheadSpeed: document.getElementById('clubheadSpeed').value
+            };
+            
+            localStorage.setItem('highlightsPageData', JSON.stringify(data));
+            showMessage('统计数据保存成功！', 'success');
+        }
+
+        function uploadTournamentImage(imageNumber) {
+            const fileInput = document.getElementById(`tournamentUpload${imageNumber}`);
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+            
+            openCropperWithFile(file, {
+                storageKey: `tournamentImage${imageNumber}`,
+                previewImgId: `tournamentImage${imageNumber}`
+            });
+        }
+
+        function addTournamentResult() {
+            const date = document.getElementById('newTournamentDate').value;
+            const name = document.getElementById('newTournamentName').value;
+            const location = document.getElementById('newTournamentLocation').value;
+            const score = document.getElementById('newTournamentScore').value;
+            const place = document.getElementById('newTournamentPlace').value;
+            
+            if (!date || !name || !location || !score || !place) {
+                showMessage('请填写所有比赛信息！', 'error');
+                return;
+            }
+            
+            let tournaments = JSON.parse(localStorage.getItem('tournamentResults') || '[]');
+            tournaments.push({
+                id: Date.now(),
+                date: date,
+                name: name,
+                location: location,
+                score: score,
+                place: place
+            });
+            
+            localStorage.setItem('tournamentResults', JSON.stringify(tournaments));
+            
+            // 清空输入框
+            ['newTournamentDate', 'newTournamentName', 'newTournamentLocation', 'newTournamentScore', 'newTournamentPlace'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            
+            loadTournamentResults();
+            showMessage('比赛结果添加成功！', 'success');
+        }
+
+        function loadTournamentResults() {
+            const tournaments = JSON.parse(localStorage.getItem('tournamentResults') || '[]');
+            const tableBody = document.getElementById('tournamentResultsTable');
+            
+            tableBody.innerHTML = tournaments.map(tournament => `
+                <tr class="border-b border-gray-200">
+                    <td class="px-4 py-2 text-sm">${tournament.date}</td>
+                    <td class="px-4 py-2 text-sm">${tournament.name}</td>
+                    <td class="px-4 py-2 text-sm">${tournament.location}</td>
+                    <td class="px-4 py-2 text-sm">${tournament.score}</td>
+                    <td class="px-4 py-2 text-sm">${tournament.place}</td>
+                    <td class="px-4 py-2 text-sm">
+                        <button onclick="deleteTournamentResult(${tournament.id})" class="text-red-500 hover:text-red-700 text-xs">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteTournamentResult(id) {
+            let tournaments = JSON.parse(localStorage.getItem('tournamentResults') || '[]');
+            tournaments = tournaments.filter(t => t.id !== id);
+            localStorage.setItem('tournamentResults', JSON.stringify(tournaments));
+            loadTournamentResults();
+            showMessage('比赛结果删除成功！', 'success');
+        }
+
+        // 领导力页面相关函数
+        function loadLeadershipData() {
+            const leadershipData = localStorage.getItem('leadershipPageData');
+            const defaults = {
+                sasGolfDesc: 'Founded and manage a thriving student golf community at Shanghai American School. The community serves as a hub for golf enthusiasts to connect, improve, and enjoy the game together.',
+                communityMembers: '300',
+                ajgaDesc: 'Active member of AJGA Leadership Links, focusing on giving back to the golf community and supporting youth golf development programs.',
+                fundraisingAmount: '4000',
+                impactPhilosophy: '"My proudest moments are not my lowest scores, but watching a first-time player sink a putt with their parent cheering beside them. Golf taught me precision and patience, but leadership taught me that true success is measured by the positive impact you have on others."'
+            };
+            
+            if (leadershipData) {
+                const data = JSON.parse(leadershipData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+
+            // 领导力图片预览
+            for (let i = 1; i <= 3; i++) {
+                const imgData = localStorage.getItem(`leadershipImage${i}`);
+                const imgEl = document.getElementById(`leadershipImage${i}`);
+                if (imgData && imgEl) {
+                    imgEl.src = imgData;
+                }
+            }
+        }
+
+        function saveLeadershipInfo() {
+            const data = {
+                sasGolfDesc: document.getElementById('sasGolfDesc').value,
+                communityMembers: document.getElementById('communityMembers').value,
+                ajgaDesc: document.getElementById('ajgaDesc').value,
+                fundraisingAmount: document.getElementById('fundraisingAmount').value,
+                impactPhilosophy: document.getElementById('impactPhilosophy').value
+            };
+            
+            localStorage.setItem('leadershipPageData', JSON.stringify(data));
+            showMessage('领导力信息保存成功！', 'success');
+        }
+
+        // 领导力图片上传（16:9 裁剪）
+        function uploadLeadershipImage(imageNumber) {
+            const fileInput = document.getElementById(`leadershipUpload${imageNumber}`);
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+            if (!file.type.startsWith('image/')) {
+                showMessage('请选择有效的图片文件！', 'error');
+                return;
+            }
+            openCropperWithFile(file, {
+                storageKey: `leadershipImage${imageNumber}`,
+                previewImgId: `leadershipImage${imageNumber}`
+            });
+        }
+
+        // 创业页面相关函数
+        function loadEntrepreneurshipData() {
+            const entrepreneurshipData = localStorage.getItem('entrepreneurshipPageData');
+            const defaults = {
+                chargerProjectDesc: 'Conceptualized and developed a campus-based portable charger rental service to address the common problem of dead phone batteries among students.',
+                chargerBusinessModel: 'Strategic partnerships with campus stores and high-traffic locations, Rental kiosks with automated check-out/return system, Competitive pricing structure based on user research',
+                chargerLearnings: 'Importance of location selection and foot traffic analysis, User behavior patterns and pricing sensitivity, Partnership negotiation and revenue sharing',
+                billiardsProjectDesc: 'Designed an innovative unmanned billiards hall concept utilizing smart technology to reduce operational costs while enhancing customer experience.',
+                billiardsFeatures: 'Computer vision for game tracking and automatic scoring, Smart payment system with mobile app integration, Automated table allocation and time management, Remote monitoring and maintenance alerts',
+                billiardsAnalysis: 'Unit economics modeling and break-even analysis, Customer flow optimization for maximum throughput, Technology vendor research and cost analysis'
+            };
+            
+            if (entrepreneurshipData) {
+                const data = JSON.parse(entrepreneurshipData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+            
+            // 加载项目图片
+            const chargerImage = localStorage.getItem('chargerProjectImage');
+            if (chargerImage) {
+                document.getElementById('chargerProjectImage').src = chargerImage;
+            }
+            
+            const billiardsImage = localStorage.getItem('billiardsProjectImage');
+            if (billiardsImage) {
+                document.getElementById('billiardsProjectImage').src = billiardsImage;
+            }
+        }
+
+        function saveEntrepreneurshipInfo() {
+            const data = {
+                chargerProjectDesc: document.getElementById('chargerProjectDesc').value,
+                chargerBusinessModel: document.getElementById('chargerBusinessModel').value,
+                chargerLearnings: document.getElementById('chargerLearnings').value,
+                billiardsProjectDesc: document.getElementById('billiardsProjectDesc').value,
+                billiardsFeatures: document.getElementById('billiardsFeatures').value,
+                billiardsAnalysis: document.getElementById('billiardsAnalysis').value
+            };
+            
+            localStorage.setItem('entrepreneurshipPageData', JSON.stringify(data));
+            showMessage('创业信息保存成功！', 'success');
+        }
+
+        function uploadProjectImage(projectType) {
+            const fileInput = document.getElementById(`${projectType}ImageUpload`);
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+            
+            openCropperWithFile(file, {
+                storageKey: `${projectType}ProjectImage`,
+                previewImgId: `${projectType}ProjectImage`
+            });
+        }
+
+        // 兴趣页面相关函数
+        function loadBeyondData() {
+            const beyondData = localStorage.getItem('beyondPageData');
+            const defaults = {
+                fitnessDesc: 'Regular strength training and cardio workouts help me maintain physical fitness, mental clarity, and the stamina needed for golf. The discipline learned in the gym translates directly to my performance on the course.',
+                billiardsDesc: 'Playing billiards helps me develop precision, patience, and strategic thinking. The focus required for accurate shots and table management complements my golf training while providing a fun way to relax with friends.',
+                foodTravelDesc: 'Exploring different cuisines and cultures through travel broadens my perspective and creativity. Food brings people together, and I enjoy discovering new flavors and learning about traditions from around the world.',
+                badmintonDesc: 'Badminton offers fast-paced action that improves my reflexes, agility, and hand-eye coordination. The quick decision-making and rapid movements provide excellent cross-training for golf.',
+                waterSportsDesc: 'Swimming, surfing, and other water activities provide both physical exercise and mental relaxation. Being in the water offers a sense of freedom and helps me develop core strength and balance.',
+                pianoDesc: 'Playing piano teaches discipline, patience, and attention to detail. The practice required to master pieces develops the same focus and precision that I apply to my golf swing and entrepreneurial projects.',
+                chessDesc: 'Chess challenges me to think strategically, plan several moves ahead, and stay calm under pressure. These mental skills directly apply to golf course management and business decision-making.'
+            };
+            
+            if (beyondData) {
+                const data = JSON.parse(beyondData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+
+            // 加载已保存的拼贴图预览
+            for (let i = 1; i <= 8; i++) {
+                const imgData = localStorage.getItem(`beyondImage${i}`);
+                const imgEl = document.getElementById(`beyondImage${i}`);
+                if (imgData && imgEl) {
+                    imgEl.src = imgData;
+                }
+            }
+        }
+
+        function saveBeyondInfo() {
+            const data = {
+                fitnessDesc: document.getElementById('fitnessDesc').value,
+                billiardsDesc: document.getElementById('billiardsDesc').value,
+                foodTravelDesc: document.getElementById('foodTravelDesc').value,
+                badmintonDesc: document.getElementById('badmintonDesc').value,
+                waterSportsDesc: document.getElementById('waterSportsDesc').value,
+                pianoDesc: document.getElementById('pianoDesc').value,
+                chessDesc: document.getElementById('chessDesc').value
+            };
+            
+            localStorage.setItem('beyondPageData', JSON.stringify(data));
+            showMessage('兴趣描述保存成功！', 'success');
+        }
+
+        // 上传兴趣页面拼贴图
+        function uploadBeyondImage(imageNumber) {
+            const fileInput = document.getElementById(`beyondUpload${imageNumber}`);
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+            if (!file) {
+                showMessage('请选择图片文件！', 'error');
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                showMessage('请选择有效的图片文件！', 'error');
+                return;
+            }
+
+            // 可选：简单大小限制（约 2MB）
+            if (file.size > 2 * 1024 * 1024) {
+                showMessage('图片过大，请压缩后再上传（≤2MB）', 'error');
+                return;
+            }
+
+            openCropperWithFile(file, {
+                storageKey: `beyondImage${imageNumber}`,
+                previewImgId: `beyondImage${imageNumber}`
+            });
+        }
+
+        // 通用：打开裁剪器并以 16:9 裁剪，保存到 localStorage
+        let cropper = null;
+        let cropperContext = null;
+        function openCropperWithFile(file, { storageKey, previewImgId }) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const modal = document.getElementById('cropperModal');
+                const img = document.getElementById('cropperImage');
+                img.src = e.target.result;
+                cropperContext = { storageKey, previewImgId, fileInput: null };
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                if (cropper) {
+                    cropper.destroy();
+                }
+                cropper = new Cropper(img, {
+                    aspectRatio: 16 / 9,
+                    viewMode: 1,
+                    autoCropArea: 1,
+                    responsive: true,
+                    background: false,
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function closeCropper() {
+            const modal = document.getElementById('cropperModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            cropperContext = null;
+        }
+
+        function cropperZoom(delta) {
+            if (cropper) cropper.zoom(delta);
+        }
+        function cropperReset() {
+            if (cropper) cropper.reset();
+        }
+        function confirmCropper() {
+            if (!cropper || !cropperContext) return;
+            const { storageKey, previewImgId } = cropperContext;
+
+            // 优先使用 1600x900@0.9，若配额超限则逐步降级
+            const tryProfiles = [
+                { w: 1600, h: 900, q: 0.9 },
+                { w: 1600, h: 900, q: 0.8 },
+                { w: 1280, h: 720, q: 0.85 },
+                { w: 1024, h: 576, q: 0.85 }
+            ];
+
+            let saved = false;
+            let lastDataUrl = '';
+            for (const prof of tryProfiles) {
+                const canvas = cropper.getCroppedCanvas({ width: prof.w, height: prof.h });
+                const dataUrl = canvas.toDataURL('image/jpeg', prof.q);
+                try {
+                    localStorage.setItem(storageKey, dataUrl);
+                    lastDataUrl = dataUrl;
+                    saved = true;
+                    break;
+                } catch (err) {
+                    // 继续尝试更小尺寸或更低质量
+                }
+            }
+
+            if (!saved) {
+                showMessage('保存失败：浏览器存储空间不足，请清理部分图片后重试。', 'error');
+                return;
+            }
+
+            const preview = document.getElementById(previewImgId);
+            if (preview) preview.src = lastDataUrl;
+            showMessage('图片已裁剪并保存！', 'success');
+            closeCropper();
+        }
+
+        // 媒体页面相关函数
+        function loadMediaData() {
+            const mediaData = localStorage.getItem('mediaPageData');
+            const defaults = {
+                mediaPageDesc: 'A visual collection showcasing my journey in golf, community leadership, and personal interests. This gallery includes tournament action shots, charity event highlights, and moments from my various activities beyond golf.',
+                instagramLink: 'https://instagram.com/hailinwu_golf',
+                instagramUsername: '@hailinwu_golf'
+            };
+            
+            if (mediaData) {
+                const data = JSON.parse(mediaData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+        }
+
+        function saveMediaInfo() {
+            const data = {
+                mediaPageDesc: document.getElementById('mediaPageDesc').value,
+                instagramLink: document.getElementById('instagramLink').value,
+                instagramUsername: document.getElementById('instagramUsername').value
+            };
+            
+            localStorage.setItem('mediaPageData', JSON.stringify(data));
+            showMessage('媒体信息保存成功！', 'success');
+        }
+
+        // 联系页面相关函数
+        function loadContactData() {
+            const contactData = localStorage.getItem('contactPageData');
+            const defaults = {
+                contactIntro: 'If you\'re interested in my work or want to discuss an opportunity, reach out via the info below or send a message.',
+                contactEmail: 'Haleywu08@gmail.com',
+                usPhone: '+1-646-625-9216',
+                chinaPhone: '+86 199-4569-4880',
+                contactInstagram: '@hailinwu_golf'
+            };
+            
+            if (contactData) {
+                const data = JSON.parse(contactData);
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key] || defaults[key];
+                    }
+                });
+            } else {
+                // 如果没有保存的数据，使用默认值
+                Object.keys(defaults).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = defaults[key];
+                    }
+                });
+            }
+        }
+
+        function saveContactInfo() {
+            const data = {
+                contactIntro: document.getElementById('contactIntro').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                usPhone: document.getElementById('usPhone').value,
+                chinaPhone: document.getElementById('chinaPhone').value,
+                contactInstagram: document.getElementById('contactInstagram').value
+            };
+            
+            localStorage.setItem('contactPageData', JSON.stringify(data));
+            showMessage('联系信息保存成功！', 'success');
+        }
+
+        // 联系消息管理函数
+        function loadContactMessages() {
+            const messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+            const messagesList = document.getElementById('contactMessagesList');
+            const noMessages = document.getElementById('noMessages');
+
+            // 简单转义函数，防止 XSS
+            const escapeHtml = (str) => String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            if (messages.length === 0) {
+                messagesList.innerHTML = '';
+                noMessages.classList.remove('hidden');
+            } else {
+                noMessages.classList.add('hidden');
+                messagesList.innerHTML = messages.map(message => {
+                    const safeName = escapeHtml(message.name);
+                    const safeEmail = escapeHtml(message.email);
+                    const safeTimestamp = escapeHtml(message.timestamp);
+                    const safeSubject = escapeHtml(message.subject);
+                    const safeMessage = escapeHtml(message.message);
+                    return `
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <h4 class="font-medium text-gray-900">${safeName}</h4>
+                                <p class="text-sm text-gray-600">${safeEmail}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-gray-500">${safeTimestamp}</p>
+                                <button onclick="deleteMessage(${message.id})" class="mt-1 text-red-500 hover:text-red-700 text-xs">删除</button>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <p class="font-medium text-sm text-gray-800">主题：${safeSubject}</p>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-md">
+                            <p class="text-sm text-gray-700 whitespace-pre-wrap">${safeMessage}</p>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function deleteMessage(messageId) {
+            if (confirm('确定要删除这条消息吗？')) {
+                let messages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+                messages = messages.filter(msg => msg.id !== messageId);
+                localStorage.setItem('contactMessages', JSON.stringify(messages));
+                loadContactMessages();
+                showMessage('消息删除成功！', 'success');
+            }
+        }
+
+        function clearAllMessages() {
+            if (confirm('确定要清空所有联系消息吗？此操作不可恢复。')) {
+                localStorage.removeItem('contactMessages');
+                loadContactMessages();
+                showMessage('所有消息已清空！', 'success');
+            }
+        }
+
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLogin();
+            
+            // 默认显示首页管理
+            showSection('homepage');
+            
+            // 监听联系消息的变化
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'contactMessages') {
+                    loadContactMessages();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

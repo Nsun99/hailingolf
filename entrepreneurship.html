@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hailin Wu — Entrepreneurship</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    .section-title { display:flex; align-items:center; margin-bottom:1.5rem; }
+    .section-title span { flex-grow:1; height:1px; background:#444; margin-left:1rem; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background:#444; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background:#111; }
+    .stars { background: radial-gradient(ellipse at top,#0b1020 0%,#06080f 60%,#02040a 100%); }
+    .ratio-16-9 { aspect-ratio: 16 / 9; }
+  </style>
+</head>
+<body class="stars bg-black text-gray-300 font-inter">
+  <nav class="fixed top-0 left-0 w-full z-20 py-4 px-6 flex justify-between items-center backdrop-blur-md bg-black/40 border-b border-gray-800">
+    <a href="index.html" class="text-2xl font-playfair italic text-white">Hailin&nbsp;Wu</a>
+    <div class="hidden md:flex space-x-6 text-sm">
+      <a href="about.html" class="text-gray-400 hover:text-white transition">About</a>
+      <a href="highlights.html" class="text-gray-400 hover:text-white transition">Highlights</a>
+      <a href="leadership.html" class="text-gray-400 hover:text-white transition">Leadership</a>
+      <a href="entrepreneurship.html" class="text-gray-400 hover:text-white transition">Entrepreneurship</a>
+      <a href="beyond.html" class="text-gray-400 hover:text-white transition">Interests</a>
+      <a href="media.html" class="text-gray-400 hover:text-white transition">Media</a>
+      <a href="contact.html" class="text-gray-400 hover:text-white transition">Contact</a>
+    </div>
+  </nav>
+  
+<main class="pt-24 pb-20 px-6 max-w-6xl mx-auto">
+  <div class="section-title text-white text-3xl font-playfair">Entrepreneurship<span></span></div>
+  <!-- Entrepreneurship project images -->
+  <div class="mb-8 grid md:grid-cols-2 gap-4">
+    <div class="ratio-16-9 rounded-lg overflow-hidden border border-gray-800">
+      <img id="chargerProjectImageDisplay" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80" 
+           alt="Mobile Device Charging Station" 
+           class="w-full h-full object-cover">
+    </div>
+    <div class="ratio-16-9 rounded-lg overflow-hidden border border-gray-800">
+      <img id="billiardsProjectImageDisplay" src="https://images.unsplash.com/photo-1551966775-a4ddc8df052b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80" 
+           alt="Billiards Hall Automation Concept" 
+           class="w-full h-full object-cover">
+    </div>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-8">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h3 class="font-playfair text-xl text-white mb-2">Portable Charger Rental Business</h3>
+      <p class="text-gray-400 text-sm leading-relaxed mb-3" id="chargerProjectDescDisplay">Conceptualized and developed a campus-based portable charger rental service to address the common problem of dead phone batteries among students.</p>
+      <div class="space-y-3">
+        <div>
+          <h4 class="text-gray-300 font-medium mb-1">Business Model:</h4>
+          <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1" id="chargerBusinessModelDisplay">
+            <li>Strategic partnerships with campus stores and high-traffic locations</li>
+            <li>Rental kiosks with automated check-out/return system</li>
+            <li>Competitive pricing structure based on user research</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-gray-300 font-medium mb-1">Key Learnings:</h4>
+          <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1" id="chargerLearningsDisplay">
+            <li>Importance of location selection and foot traffic analysis</li>
+            <li>User behavior patterns and pricing sensitivity</li>
+            <li>Partnership negotiation and revenue sharing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <h3 class="font-playfair text-xl text-white mb-2">Automated Billiards Hall Concept</h3>
+      <p class="text-gray-400 text-sm leading-relaxed mb-3" id="billiardsProjectDescDisplay">Designed an innovative unmanned billiards hall concept utilizing smart technology to reduce operational costs while enhancing customer experience.</p>
+      <div class="space-y-3">
+        <div>
+          <h4 class="text-gray-300 font-medium mb-1">Innovation Features:</h4>
+          <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1" id="billiardsFeaturesList">
+            <li>Computer vision for game tracking and automatic scoring</li>
+            <li>Smart payment system with mobile app integration</li>
+            <li>Automated table allocation and time management</li>
+            <li>Remote monitoring and maintenance alerts</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-gray-300 font-medium mb-1">Business Analysis:</h4>
+          <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1" id="billiardsAnalysisList">
+            <li>Unit economics modeling and break-even analysis</li>
+            <li>Customer flow optimization for maximum throughput</li>
+            <li>Technology vendor research and cost analysis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-8 bg-gray-900 border border-gray-800 rounded-lg p-6">
+    <h3 class="font-playfair text-xl text-white mb-3">Skills Learned Through Entrepreneurship</h3>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div>
+        <h4 class="text-gray-300 font-medium mb-2">Business Skills</h4>
+        <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1">
+          <li>Market research and validation</li>
+          <li>Financial modeling and pricing</li>
+          <li>Partnership development</li>
+          <li>Strategic planning</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-gray-300 font-medium mb-2">Personal Development</h4>
+        <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1">
+          <li>Resilience and adaptability</li>
+          <li>Time management</li>
+          <li>Problem-solving under pressure</li>
+          <li>Leadership and communication</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-gray-300 font-medium mb-2">Technical Skills</h4>
+        <ul class="list-disc text-gray-500 text-sm pl-5 space-y-1">
+          <li>Technology integration</li>
+          <li>Data analysis and insights</li>
+          <li>Operations optimization</li>
+          <li>Digital marketing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+  <footer class="bg-black/70 py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0 text-center md:text-left">
+        <p class="font-playfair italic text-2xl text-white">Hailin Wu</p>
+        <p class="text-gray-500 text-sm">© 2025 Hailin Wu. All rights reserved.</p>
+      </div>
+      <div class="flex flex-wrap justify-center md:justify-end space-x-4 text-sm">
+        <a href="about.html" class="text-gray-400 hover:text-white">About</a>
+        <a href="highlights.html" class="text-gray-400 hover:text-white">Highlights</a>
+        <a href="leadership.html" class="text-gray-400 hover:text-white">Leadership</a>
+        <a href="entrepreneurship.html" class="text-gray-400 hover:text-white">Entrepreneurship</a>
+        <a href="beyond.html" class="text-gray-400 hover:text-white">Interests</a>
+        <a href="media.html" class="text-gray-400 hover:text-white">Media</a>
+        <a href="contact.html" class="text-gray-400 hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 页面加载时读取保存的内容
+    document.addEventListener('DOMContentLoaded', function() {
+      loadEntrepreneurshipPageContent();
+    });
+
+    // 加载创业页面的保存内容
+    function loadEntrepreneurshipPageContent() {
+      const entrepreneurshipData = localStorage.getItem('entrepreneurshipPageData');
+      if (entrepreneurshipData) {
+        const data = JSON.parse(entrepreneurshipData);
+        
+        if (data.chargerProjectDesc) {
+          document.getElementById('chargerProjectDescDisplay').textContent = data.chargerProjectDesc;
+        }
+        
+        if (data.chargerBusinessModel) {
+          const businessModelList = data.chargerBusinessModel.split(',').map(item => item.trim());
+          document.getElementById('chargerBusinessModelDisplay').innerHTML = businessModelList.map(item => `<li>${item}</li>`).join('');
+        }
+        
+        if (data.chargerLearnings) {
+          const learningsList = data.chargerLearnings.split(',').map(item => item.trim());
+          document.getElementById('chargerLearningsDisplay').innerHTML = learningsList.map(item => `<li>${item}</li>`).join('');
+        }
+        
+        if (data.billiardsProjectDesc) {
+          document.getElementById('billiardsProjectDescDisplay').textContent = data.billiardsProjectDesc;
+        }
+        
+        if (data.billiardsFeatures) {
+          const featuresList = data.billiardsFeatures.split(',').map(item => item.trim());
+          document.getElementById('billiardsFeaturesList').innerHTML = featuresList.map(item => `<li>${item}</li>`).join('');
+        }
+        
+        if (data.billiardsAnalysis) {
+          const analysisList = data.billiardsAnalysis.split(',').map(item => item.trim());
+          document.getElementById('billiardsAnalysisList').innerHTML = analysisList.map(item => `<li>${item}</li>`).join('');
+        }
+      }
+      
+      // 加载项目图片
+      const chargerImage = localStorage.getItem('chargerProjectImage');
+      if (chargerImage) {
+        document.getElementById('chargerProjectImageDisplay').src = chargerImage;
+      }
+      
+      const billiardsImage = localStorage.getItem('billiardsProjectImage');
+      if (billiardsImage) {
+        document.getElementById('billiardsProjectImageDisplay').src = billiardsImage;
+      }
+    }
+
+    // 监听存储变化，实时更新内容
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'entrepreneurshipPageData' || e.key === 'chargerProjectImage' || e.key === 'billiardsProjectImage') {
+        loadEntrepreneurshipPageContent();
+      }
+    });
+  </script>
+</body>
+</html>

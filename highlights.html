@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hailin Wu — Highlights</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    .section-title { display:flex; align-items:center; margin-bottom:1.5rem; }
+    .section-title span { flex-grow:1; height:1px; background:#444; margin-left:1rem; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background:#444; border-radius: 3px; }
+    ::-webkit-scrollbar-track { background:#111; }
+    .stars { background: radial-gradient(ellipse at top,#0b1020 0%,#06080f 60%,#02040a 100%); }
+    .ratio-16-9 { aspect-ratio: 16 / 9; }
+  </style>
+</head>
+<body class="stars bg-black text-gray-300 font-inter">
+  <nav class="fixed top-0 left-0 w-full z-20 py-4 px-6 flex justify-between items-center backdrop-blur-md bg-black/40 border-b border-gray-800">
+    <a href="index.html" class="text-2xl font-playfair italic text-white">Hailin&nbsp;Wu</a>
+    <div class="hidden md:flex space-x-6 text-sm">
+      <a href="about.html" class="text-gray-400 hover:text-white transition">About</a>
+      <a href="highlights.html" class="text-gray-400 hover:text-white transition">Highlights</a>
+      <a href="leadership.html" class="text-gray-400 hover:text-white transition">Leadership</a>
+      <a href="entrepreneurship.html" class="text-gray-400 hover:text-white transition">Entrepreneurship</a>
+      <a href="beyond.html" class="text-gray-400 hover:text-white transition">Interests</a>
+      <a href="media.html" class="text-gray-400 hover:text-white transition">Media</a>
+      <a href="contact.html" class="text-gray-400 hover:text-white transition">Contact</a>
+    </div>
+  </nav>
+  
+<main class="pt-24 pb-20 px-6 max-w-6xl mx-auto">
+  <div class="section-title text-white text-3xl font-playfair">Golf Highlights<span></span></div>
+  <!-- Tournament shots and trophy presentation -->
+  <div class="mb-8 grid md:grid-cols-2 gap-4">
+    <div class="ratio-16-9 rounded-lg overflow-hidden border border-gray-800">
+      <img id="tournamentImage1Display" src="https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
+           alt="Golf Tournament Action Shot" 
+           class="w-full h-full object-cover">
+    </div>
+    <div class="ratio-16-9 rounded-lg overflow-hidden border border-gray-800">
+      <img id="tournamentImage2Display" src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
+           alt="Golf Trophy and Awards" 
+           class="w-full h-full object-cover">
+    </div>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center">
+      <h3 class="font-playfair text-xl text-white mb-2">Driving Distance</h3>
+      <p class="text-4xl font-playfair text-purple-500"><span id="drivingDistanceDisplay">[Stats]</span><span class="text-lg font-inter ml-1">yd</span></p>
+      <p class="text-gray-500 text-xs mt-1">Average drive distance</p>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center">
+      <h3 class="font-playfair text-xl text-white mb-2">Clubhead Speed</h3>
+      <p class="text-4xl font-playfair text-purple-500"><span id="clubheadSpeedDisplay">[Stats]</span><span class="text-lg font-inter ml-1">mph</span></p>
+      <p class="text-gray-500 text-xs mt-1">Driver swing speed</p>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center">
+      <h3 class="font-playfair text-xl text-white mb-2">Key Achievements</h3>
+      <div class="text-gray-400 text-sm space-y-1">
+        <p>Varsity Golf Captain</p>
+        <p>AJGA Leadership Links Member</p>
+        <p>Notable tournament placements</p>
+      </div>
+    </div>
+  </div>
+  <h3 class="font-playfair text-2xl text-white mb-4">Key Tournament Results</h3>
+  <div class="overflow-x-auto">
+    <table class="min-w-full border border-gray-800 rounded-lg overflow-hidden">
+      <thead>
+        <tr class="bg-gray-900 text-gray-300">
+          <th class="px-4 py-2 text-left">Date</th>
+          <th class="px-4 py-2 text-left">Event</th>
+          <th class="px-4 py-2 text-left">Location</th>
+          <th class="px-4 py-2 text-left">Score</th>
+          <th class="px-4 py-2 text-left">Place</th>
+          <th class="px-4 py-2 text-left">Yardage</th>
+          <th class="px-4 py-2 text-left">Field Size</th>
+        </tr>
+      </thead>
+      <tbody id="tournamentResultsDisplay">
+        <!-- 动态生成的比赛结果 -->
+      </tbody>
+    </table>
+  </div>
+  <p class="text-gray-500 text-sm mt-2">*Please provide actual tournament results and statistics to replace placeholder data.</p>
+</main>
+
+  <footer class="bg-black/70 py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0 text-center md:text-left">
+        <p class="font-playfair italic text-2xl text-white">Hailin Wu</p>
+        <p class="text-gray-500 text-sm">© 2025 Hailin Wu. All rights reserved.</p>
+      </div>
+      <div class="flex flex-wrap justify-center md:justify-end space-x-4 text-sm">
+        <a href="about.html" class="text-gray-400 hover:text-white">About</a>
+        <a href="highlights.html" class="text-gray-400 hover:text-white">Highlights</a>
+        <a href="leadership.html" class="text-gray-400 hover:text-white">Leadership</a>
+        <a href="entrepreneurship.html" class="text-gray-400 hover:text-white">Entrepreneurship</a>
+        <a href="beyond.html" class="text-gray-400 hover:text-white">Interests</a>
+        <a href="media.html" class="text-gray-400 hover:text-white">Media</a>
+        <a href="contact.html" class="text-gray-400 hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 页面加载时读取保存的内容
+    document.addEventListener('DOMContentLoaded', function() {
+      loadHighlightsPageContent();
+    });
+
+    // 加载亮点页面的保存内容
+    function loadHighlightsPageContent() {
+      // 加载统计数据
+      const highlightsData = localStorage.getItem('highlightsPageData');
+      if (highlightsData) {
+        const data = JSON.parse(highlightsData);
+        
+        if (data.drivingDistance) {
+          document.getElementById('drivingDistanceDisplay').textContent = data.drivingDistance;
+        }
+        
+        if (data.clubheadSpeed) {
+          document.getElementById('clubheadSpeedDisplay').textContent = data.clubheadSpeed;
+        }
+      }
+      
+      // 加载比赛图片
+      const tournamentImage1 = localStorage.getItem('tournamentImage1');
+      if (tournamentImage1) {
+        document.getElementById('tournamentImage1Display').src = tournamentImage1;
+      }
+      
+      const tournamentImage2 = localStorage.getItem('tournamentImage2');
+      if (tournamentImage2) {
+        document.getElementById('tournamentImage2Display').src = tournamentImage2;
+      }
+      
+      // 加载比赛结果
+      loadTournamentResultsDisplay();
+    }
+
+    // 显示比赛结果
+    function loadTournamentResultsDisplay() {
+      const tournaments = JSON.parse(localStorage.getItem('tournamentResults') || '[]');
+      const tableBody = document.getElementById('tournamentResultsDisplay');
+      
+      if (tournaments.length === 0) {
+        // 如果没有数据，显示默认的占位符
+        tableBody.innerHTML = `
+          <tr class="bg-gray-800 border-b border-gray-700">
+            <td class="px-4 py-2 whitespace-nowrap">[Date]</td>
+            <td class="px-4 py-2">[Tournament Name 1]</td>
+            <td class="px-4 py-2">[Location]</td>
+            <td class="px-4 py-2">[Score]</td>
+            <td class="px-4 py-2">[Placement]</td>
+            <td class="px-4 py-2">[Yardage]</td>
+            <td class="px-4 py-2">[Field Size]</td>
+          </tr>
+          <tr class="bg-gray-900 border-b border-gray-700">
+            <td class="px-4 py-2 whitespace-nowrap">[Date]</td>
+            <td class="px-4 py-2">[Tournament Name 2]</td>
+            <td class="px-4 py-2">[Location]</td>
+            <td class="px-4 py-2">[Score]</td>
+            <td class="px-4 py-2">[Placement]</td>
+            <td class="px-4 py-2">[Yardage]</td>
+            <td class="px-4 py-2">[Field Size]</td>
+          </tr>
+        `;
+      } else {
+        tableBody.innerHTML = tournaments.map((tournament, index) => `
+          <tr class="${index % 2 === 0 ? 'bg-gray-800' : 'bg-gray-900'} border-b border-gray-700">
+            <td class="px-4 py-2 whitespace-nowrap">${tournament.date}</td>
+            <td class="px-4 py-2">${tournament.name}</td>
+            <td class="px-4 py-2">${tournament.location}</td>
+            <td class="px-4 py-2">${tournament.score}</td>
+            <td class="px-4 py-2">${tournament.place}</td>
+            <td class="px-4 py-2">-</td>
+            <td class="px-4 py-2">-</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // 监听存储变化，实时更新内容
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'highlightsPageData' || e.key === 'tournamentImage1' || e.key === 'tournamentImage2' || e.key === 'tournamentResults') {
+        loadHighlightsPageContent();
+      }
+    });
+  </script>
+</body>
+</html>
